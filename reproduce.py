@@ -148,3 +148,6 @@ if __name__ == "__main__":
     print("Verified six studies and replayed the 358-version baseline. Three-day windows: 162/207 (78.3%), including 38/47 in the final 30 days.")
     print("Seven-day filter: 11 of 38 matches outside the report, 8 with three-day windows.")
     print("Five future deadlines moved earlier under unchanged version labels and entry counts.")
+    print("Of 577 first appearances, 14 preceded the CVE publication date, including two published on the due date.")
+    print("A label-only replay saw 11 entries on the due date and one later. One never appeared in the selected files.")
+    print("Accepting a changed label or count saw every new ID immediately and all five revisions before their deadlines.")

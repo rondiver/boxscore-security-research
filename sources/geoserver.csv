@@ -1,0 +1,3 @@
+cve_id,ghsa_id,published_at,html_url,metadata
+CVE-2026-120705,GHSA-39mw-5chv-jh47,2026-11-23T22:10:29Z,https://github.com/geoserver/geoserver/security/advisories/GHSA-39mw-5chv-jh47,https://api.github.com/repos/geoserver/geoserver/security-advisories/GHSA-39mw-5chv-jh47
+CVE-2026-129243,GHSA-rv5g-g2r9-58rj,2026-11-23T22:08:51Z,https://github.com/geoserver/geoserver/security/advisories/GHSA-rv5g-g2r9-58rj,https://api.github.com/repos/geoserver/geoserver/security-advisories/GHSA-rv5g-g2r9-58rj

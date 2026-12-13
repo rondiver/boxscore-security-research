@@ -25,7 +25,29 @@ python3 reproduce.py
 git diff --exit-code -- data/
 ```
 
-## Checking Research 02
+## Research 01 and 02, revised December 13, 2026
+
+Both studies use the same [358 readable files](data/versions.csv) through commit `1f882a9`. Exclude the 1,252 IDs in the opening file, then take each new ID once, including an ID that later disappears. The resulting 577 IDs include one that returned. Read each initial listing date and due date from the file in which the ID first appeared. [The calculation](import_studies.py) replays every state using the pinned events. Run `python3 reproduce.py` to verify both studies offline.
+
+### Research 01 · Publication dates
+
+Join first appearances to [577 CVE Program timestamps](sources/publications.csv) by ID. The extract contains only identifier, publication timestamp and source commit. Read the `cveMetadata.datePublished` field from the record at [cvelistV5 commit 6b7cfab](https://github.com/CVEProject/cvelistV5/tree/6b7cfab04a5c80cda2fd600749e6f879faee5283). The [comparison file](data/publication-dates.csv) links to the exact record and CISA file in every row. We use the following checks.
+
+- Compare the UTC publication date with the original KEV listing date. A later date gives `published_on_later_day` a value of 1. Fourteen records qualify. Three also belong to the earlier 47-entry study.
+- Subtract the publication date from the original due date. Two rows have zero days and none have a negative interval.
+- For those two rows, [the project advisory extract](sources/geoserver.csv) links to each GeoServer advisory and its public metadata endpoint. We checked `cve_id`, `ghsa_id`, `published_at`, `html_url` and withdrawal status. The links reflect the published records at review time. We cannot reconstruct the content each reader received on the publication day.
+
+The three dates describe separate events. An advisory may be available before publication of a CVE record. A KEV due date states a calendar day without an hour. The comparison does not establish when any particular feed delivered the item.
+
+### Research 02 · Import replay
+
+Feed every usable file to both rules in commit order. The first accepts a changed version label. The second accepts a change to either the label or the entry count. Compare to the last accepted file each time, so a count returning to a previous value still triggers a refresh. All occurrences of each label in this sample are consecutive. The rules accepted 282 and 319 files, respectively.
+
+For every new ID, compare its first source release with the first accepted file containing that ID. Use `dateReleased` in UTC, separate from the Git commit time. The [replay](data/import-replay.csv) assigns mutually exclusive results. The label rule imported 518 IDs immediately, 46 later but before the initial due date, 11 on the due date and one after it. One ID never appeared in the selected files and has a blank timestamp. The 12 in the headline count only the 11 and the one. The second rule caught all 577 immediately.
+
+[Follow up each of five revisions](data/deadline-followup.csv) that brought a future deadline closer. Verify the last accepted file contained the earlier value, then inspect the first accepted file after the edit. Check that the new due date is present and still ahead. All five passed this check. The elapsed time measures the gap between release timestamps in the replay. An actual polling schedule can encounter a different sequence.
+
+## Original Research 02 · October comparison
 
 The [October comparison](data/october-comparison.csv) pairs every CVE in the 17:20 and 20:09 UTC releases on October 8, 2026. In [studies.py](studies.py), `october_comparison()` takes snapshots while replaying the frozen date history. It checks the two commit identifiers, verifies that the CVE sets match and subtracts the listing date from the due date separately in each file. The [published comparison](https://boxscoresecurity.com/research/2026-12-13/comparison.csv) uses the same columns. Both files contain 130 three-day windows. The sets differ by one CVE in each direction.
 

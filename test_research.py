@@ -6,12 +6,49 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import refresh
+from import_studies import accepted, version_count
 import update_readme
 from reproduce import build, read, ROOT, weekly_check
 from studies import build_studies, current_summary
 
 
 class ResearchTests(unittest.TestCase):
+    def test_publication_sequence(self):
+        dates = read("data/publication-dates.csv")
+        self.assertEqual(len({r["cve_id"] for r in dates}), 577)
+        self.assertEqual(sum(r["in_original_47"] == "1" for r in dates), 47)
+        late = [r for r in dates if r["cve_publication_utc"][:10] > r["kev_added"]]
+        self.assertEqual(len(late), 14)
+        self.assertEqual(sum(r["in_original_47"] == "1" for r in late), 3)
+        due = {r["cve_id"] for r in dates if r["cve_publication_utc"][:10] == r["due_at_first_appearance"]}
+        self.assertEqual(due, {"CVE-2026-120705", "CVE-2026-129243"})
+        self.assertEqual({r["cve_id"] for r in read("sources/geoserver.csv")}, due)
+
+    def test_importer_compares_against_last_accepted_file(self):
+        versions = [{"catalog_version": k, "records": n} for k,n in
+                    [("a", 1), ("a", 2), ("a", 2), ("a", 1), ("b", 1)]]
+        self.assertEqual(list(accepted(versions, version_count)), [versions[i] for i in (0, 1, 3, 4)])
+        self.assertEqual(list(accepted(versions, lambda r: r["catalog_version"])), [versions[0], versions[-1]])
+
+    def test_importer_examples(self):
+        rows = read("data/import-replay.csv")
+        self.assertEqual(len(rows), 577)
+        self.assertTrue(all(r["first_release_utc"] == r["label_or_count_utc"] for r in rows))
+        july = [r for r in rows if r["first_release_utc"].startswith("2026-07-07T18:28:")]
+        self.assertEqual(len(july), 4)
+        for r in july:
+            self.assertEqual(r["first_file_per_label_utc"][:10], "2026-07-10")
+            self.assertEqual(r["initial_due"], "2026-07-10")
+        self.assertEqual([r["cve_id"] for r in rows if not r["first_file_per_label_utc"]], ["CVE-2026-69836"])
+        after = [r for r in rows if r["first_file_per_label_utc"][:10] > r["initial_due"]]
+        self.assertEqual([(r["cve_id"], r["initial_due"], r["first_file_per_label_utc"][:10]) for r in after],
+                         [("CVE-2026-1281", "2026-02-01", "2026-02-03")])
+        revised = read("data/deadline-followup.csv")
+        self.assertEqual(len(revised), 5)
+        self.assertTrue(all(r["next_accepted_utc"][:10] < r["revised_due"] for r in revised))
+        self.assertEqual(revised[0]["next_accepted_utc"][:19], "2025-02-19T14:08:44")
+        self.assertEqual(revised[3]["next_accepted_utc"][:10], "2025-12-11")
+
     def test_offline_results(self):
         for path, expected in {**build(), **build_studies()}.items():
             self.assertEqual((ROOT / path).read_bytes(), expected.encode(), path)

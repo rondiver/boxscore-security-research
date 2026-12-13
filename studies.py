@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from history import END as PIN
+from import_studies import build_import_studies
 from reproduce import END, read, replay, table
 
 
@@ -125,6 +126,7 @@ def build_studies():
         raise ValueError("Study results changed. Review the source or publish a correction.")
     fields = list(revisions[0])
     return {
+        **build_import_studies(),
         "data/october-comparison.csv": october_comparison(),
         "data/earlier-deadlines.csv": earlier_deadlines(),
         "data/ransomware-revisions.csv": table("release,cve_id,previous,current,commit", flags),
