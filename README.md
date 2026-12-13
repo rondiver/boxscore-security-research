@@ -4,18 +4,22 @@ We track how public vulnerability records change. Follow an individual deadline 
 
 [Daily edition](https://boxscoresecurity.com/security/) · [What changed?](https://boxscoresecurity.com/security/changes/) · [Press and charts](https://boxscoresecurity.com/press/) · [Methods](METHODS.md) · [Reproduce the studies](#check-the-numbers)
 
-## Two deadlines changed. The total stayed the same.
+## Five KEV deadlines moved up without a version change
 
-On October 8, 2026, CISA published two updates labeled `2026.10.08`. Compare the [earlier file](https://github.com/cisagov/kev-data/blob/62fee4f4c6c270f234debba8a62a5a32c57374e3/known_exploited_vulnerabilities.json) with the [later revision](https://github.com/cisagov/kev-data/commit/be330da604b41a3b29c84b3f0a0122d6d2167417).
+A team importing CISA’s Known Exploited Vulnerabilities catalog could have kept April 8 on a ticket that was now due March 11. Both files carried the label `2025.02.18` and listed 1,273 entries.
 
-| Record | Earlier due date | Later due date | Window from listing |
+**For teams importing KEV**, compare due dates by CVE ID on each refresh. A matching version label and entry count would have missed all five revisions that brought a future deadline closer in the 358 files we examined.
+
+| Record and source revision | Previous deadline | Revised deadline | Days earlier |
 | --- | --- | --- | --- |
-| CVE-2022-0995 | September 9 | August 29 | 14 days → 3 days |
-| CVE-2026-86950 | October 2 | October 13 | 3 days → 14 days |
+| [CVE-2025-0108](https://github.com/cisagov/kev-data/commit/c1a93886cde8e504ce8c648fbfb0ea4bbe629937) | April 8, 2025 | March 11, 2025 | 28 |
+| [CVE-2025-55182](https://github.com/cisagov/kev-data/commit/efaebb85a372cdfc634d949c32671051d3451143) | December 26, 2025 | December 12, 2025 | 14 |
 
-Each file had 130 three-day windows. One Linux record joined that group as an Apple record left it. The two edits offset each other exactly.
+These two revisions shortened the time from listing to deadline. In the other three, CISA shifted both dates one day earlier. The files cannot tell us whether any team missed a deadline.
 
-[Read Research 02](https://boxscoresecurity.com/research/2026-12-13/) · [Compare all 1,739 pairs](data/october-comparison.csv) · [Check the method](studies/deadline-revisions.md) · [Inspect all 24 date revisions](data/date-revisions.csv)
+[Read the assessment](https://boxscoresecurity.com/research/2026-12-13/#assessment) · [Check all five](data/earlier-deadlines.csv) · [Inspect all 24 date revisions](data/date-revisions.csv) · [Compare the October files](data/october-comparison.csv)
+
+**For vulnerability managers**, check new KEV entries against the full inventory each day. A report limited to seven days of new CVEs would have left out 11 of 38 archive matches on their listing dates. [See how we tested the cutoff](https://boxscoresecurity.com/research/2026-12-11/#assessment).
 
 <!-- live:start -->
 ## Latest records
@@ -35,9 +39,9 @@ The tables refresh daily when sources change. The studies below keep their origi
 
 | Question | Finding in the dated sample | Data |
 | --- | --- | --- |
-| [What can a version number hide?](studies/deadline-revisions.md) | 358 catalog files carried just 282 distinct labels. | [Date revisions](data/date-revisions.csv) |
+| [What can a version number hide?](studies/deadline-revisions.md) | Five future deadlines moved earlier with no change in version label or record count. | [Date revisions](data/date-revisions.csv) |
 | [How common is a three-day window?](studies/federal-windows.md) | 162 of 207 additions had three calendar days between listing and the federal deadline. | [207 entries](data/federal-windows.csv) |
-| [What happened to the last entry on the page?](studies/archive-timing.md) | A Linux record ranked 194th of 194 in an edition dated 173 days before listing. | [47 matches and gaps](data/edition-matches.csv) |
+| [Which CVEs fell outside a seven-day report?](studies/archive-timing.md) | Eight of the 11 older matches had three-day federal windows. | [47 matches and gaps](data/edition-matches.csv) |
 | [How often did ransomware attribution change?](studies/ransomware.md) | 117 records moved from Unknown to Known across the observed files. | [All transitions](data/ransomware-revisions.csv) |
 | [Did a few busy days drive the increase?](studies/volume.md) | Even after removing the busiest day from each month, November had more than twice June’s results. | [Daily counts](live/editions.csv) |
 | [Was a score available when the edition was assembled?](studies/coverage.md) | EPSS coverage rose from 24.4% to 99.8% across the October publishing change. | [Comparison periods](data/edition-periods.csv) |
@@ -56,7 +60,7 @@ python3 reproduce.py
 
 The script checks all six studies in memory, compares the results with the committed CSVs and chart, and exits with an error if they differ. To regenerate the files, use `python3 reproduce.py --write`.
 
-**What the clock measures.** We subtract the catalog addition date from the federal due date in calendar days. Research 02 uses the dates in each October file. The 180-day and 30-day studies use a December 12 capture that may reflect revisions. The archive includes reconstructed editions. Neither interval establishes when attacks began, when a patch became available, or how long an organization took to fix the issue.
+**What the clock measures.** We subtract the catalog addition date from the federal due date in calendar days. Research 02 compares successive files and examines two October releases in detail. The 180-day and 30-day studies use a December 12 capture that may reflect revisions. The archive includes reconstructed editions. Neither interval establishes when attacks began, when a patch became available, or how long an organization took to fix the issue.
 
 ## Cite and contribute
 

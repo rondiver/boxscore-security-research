@@ -26,3 +26,15 @@ Comparing identifiers present in successive usable files yielded 24 revisions to
 For reproducible citations, record the Git commit alongside the catalog version.
 
 [Version list](../data/versions.csv) · [24 revisions](../data/date-revisions.csv) · [Methods](../METHODS.md)
+
+## Which edits brought a future deadline closer?
+
+Neither October edit did. The Linux due date had already passed, and the Apple date moved later. Across the full sample, 23 revisions changed a due date. We found [five earlier deadlines](../data/earlier-deadlines.csv) that were still ahead on the revised file’s UTC release day. Each pair of files shared a version label and record count.
+
+In three cases, both the listing and due dates shifted one day earlier. Two changes shortened the window from listing. [CVE-2025-0108](https://boxscoresecurity.com/security/changes/kev/c1a93886cde8/CVE-2025-0108/) went from April 8 to March 11, 2025. [CVE-2025-55182](https://boxscoresecurity.com/security/changes/kev/efaebb85a372/CVE-2025-55182/) went from December 26 to December 12, 2025.
+
+## Boxscore assessment
+
+**For teams importing KEV**, compare deadlines by CVE ID on every refresh. Flag a changed due date on the open ticket and keep both source files. A check limited to the version label and entry count could have left the first ticket four weeks out of date.
+
+These files establish what the catalog said. They cannot tell us which file a team received or whether it acted late. [Read the assessment on Boxscore](https://boxscoresecurity.com/research/2026-12-13/#assessment).

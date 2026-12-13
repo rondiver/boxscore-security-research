@@ -4,6 +4,8 @@ Send a discrepancy to [Ron Diver](mailto:rondiver@gmail.com) or [open an issue](
 
 For changes, use a branch and keep each pull request focused. Explain the denominator, missing rows and historical cutoff for any new calculation. Include tests and a reproducible source with compatible use terms. Only submit work you can share.
 
+Close each study with an assessment. Name the reader, the decision at stake, what the comparison shows and where the evidence stops. Distinguish a change a system could miss from a documented incident.
+
 Run these commands before review.
 
 ```sh

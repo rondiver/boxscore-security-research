@@ -72,6 +72,31 @@ def october_comparison():
     return table("cve_id,old_added,added,old_due,due,old_window_days,window_days", rows)
 
 
+def earlier_deadlines():
+    """Select by due date first, then compare the files' version labels and counts."""
+    versions = read("data/versions.csv")
+    pairs = {v["commit"]: (u, v) for u, v in zip(versions, versions[1:])}
+    rows = []
+    for r in read("data/changes.csv"):
+        if r["event"] != "revised":
+            continue
+        before, after = pairs[r["commit"]]
+        released = after["dateReleased"]
+        if not released[:10] < r["due"] < r["old_due"]:
+            continue
+        days = (date.fromisoformat(r["old_due"]) - date.fromisoformat(r["due"])).days
+        url = f"https://boxscoresecurity.com/security/changes/kev/{r['commit'][:12]}/{r['cve_id']}/"
+        rows.append((r["cve_id"], before["catalog_version"], after["catalog_version"],
+                     before["records"], after["records"], released, r["old_added"], r["added"],
+                     r["old_due"], r["due"], days, before["commit"], after["commit"], url))
+    if (any(r[1] != r[2] or r[3] != r[4] for r in rows)
+            or [r[10] for r in rows if r[6] == r[7]] != [28, 14]
+            or [r[10] for r in rows if r[6] != r[7]] != [1, 1, 1]):
+        raise ValueError("Check the five earlier deadlines against the original files")
+    return table("cve_id,before_version,after_version,before_count,after_count,released_at,"
+                 "old_added,added,old_due,due,days_earlier,before_commit,after_commit,permalink", rows)
+
+
 def build_studies():
     versions, daily = validate()
     pinned = {}
@@ -101,6 +126,7 @@ def build_studies():
     fields = list(revisions[0])
     return {
         "data/october-comparison.csv": october_comparison(),
+        "data/earlier-deadlines.csv": earlier_deadlines(),
         "data/ransomware-revisions.csv": table("release,cve_id,previous,current,commit", flags),
         "data/date-revisions.csv": table(",".join(fields), [[r[f] for f in fields] for r in revisions]),
         "data/edition-periods.csv": table("first,last,results,median,largest,without_largest,with_epss,coverage_pct", periods),

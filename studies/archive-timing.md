@@ -17,3 +17,11 @@ Six entries had no matching edition. Three entered the catalog before their firs
 We selected additions dated November 12 through December 11, 2026 and subtracted each earliest matched edition date from its CISA listing date. The comparison covers every archived results file from May 20 to December 11. Some editions were reconstructed. Rank describes an archived page and cannot establish what a reader knew at the time. Neither date establishes when exploitation began.
 
 [Edition extract](../sources/editions.csv) · [Methods](../METHODS.md)
+
+## Boxscore assessment
+
+**For vulnerability managers**, match new KEV additions against the full software inventory each day. A three-day deadline can pass between weekly meetings.
+
+A report limited to the listing day and the six preceding edition dates included 27 of the 38 CVEs we could match by listing day. It left out 11 older matches. Eight of those 11 had three-day federal deadlines. We set aside the nine late or missing matches for this test.
+
+This measures what the filter excludes. An archive match tells us nothing about a particular organization’s software or remediation work. [Read the assessment on Boxscore](https://boxscoresecurity.com/research/2026-12-11/#assessment).

@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import refresh
 import update_readme
-from reproduce import build, read, ROOT
+from reproduce import build, read, ROOT, weekly_check
 from studies import build_studies, current_summary
 
 
@@ -15,6 +15,27 @@ class ResearchTests(unittest.TestCase):
     def test_offline_results(self):
         for path, expected in {**build(), **build_studies()}.items():
             self.assertEqual((ROOT / path).read_bytes(), expected.encode(), path)
+
+    def test_weekly_cutoff_uses_last_appearance_by_listing(self):
+        cases = {"today": [9], "day_six": [3], "day_seven": [2], "repeat": [1, 7],
+                 "future": [10], "missing": [], "older": [1, 10]}
+        dates = {key: [date(2026, 12, d) for d in days] for key, days in cases.items()}
+        rows = [(key, "", "", "", "2026-12-09", "", "", 14 if key == "older" else 3)
+                for key in cases]
+        self.assertEqual(weekly_check(rows, dates), (5, 2, 1))
+
+    def test_future_deadlines(self):
+        rows = read("data/earlier-deadlines.csv")
+        self.assertEqual([int(r["days_earlier"]) for r in rows], [28, 1, 1, 14, 1])
+        for r in rows:
+            self.assertLess(r["released_at"][:10], r["due"])
+            self.assertLess(r["due"], r["old_due"])
+            self.assertEqual(r["before_count"], r["after_count"])
+            self.assertEqual(r["before_version"], r["after_version"])
+            if r["added"] != r["old_added"]:
+                self.assertEqual((date.fromisoformat(r["old_added"]) - date.fromisoformat(r["added"])).days, 1)
+        self.assertEqual([(r["old_due"], r["due"]) for r in rows if r["added"] == r["old_added"]],
+                         [("2025-04-08", "2025-03-11"), ("2025-12-26", "2025-12-12")])
 
     def test_missing_is_distinct_from_zero(self):
         doc = {"day": "2026-12-11", "published_count": 1, "results": [

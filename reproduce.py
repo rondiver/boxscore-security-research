@@ -75,13 +75,30 @@ def chart(periods):
 '''
 
 
+def weekly_check(study, appearances):
+    """Count matching CVEs absent from the seven editions ending on their listing day."""
+    matched, outside, short = 0, 0, 0
+    for key, _, _, _, added, _, _, window in study:
+        day = date.fromisoformat(added)
+        dates = [d for d in appearances.get(key, ()) if d <= day]
+        if not dates:
+            continue
+        matched += 1
+        if max(dates) < day - timedelta(days=6):
+            outside += 1
+            short += window == 3
+    return matched, outside, short
+
+
 def build():
     state = replay()
     editions, matches = {}, {}
+    appearances = defaultdict(list)
     for r in read("sources/editions.csv"):
         editions[r["edition"]] = int(r["published_count"])
         if r["cve_id"]:
             matches.setdefault(r["cve_id"], (r["edition"], r["rank"]))
+            appearances[r["cve_id"]].append(date.fromisoformat(r["edition"]))
     if len(editions) != 206:
         raise ValueError("Expected 206 editions")
     rows, study = [], []
@@ -107,6 +124,9 @@ def build():
               sum(r[-1] == 3 for r in long), sum(r[-1] == 3 for r in study))
     if counts != (207, 162, 47, 4, 4, 38):
         raise ValueError(f"Check published findings against {counts}")
+    weekly = weekly_check(study, appearances)
+    if weekly != (38, 11, 8):
+        raise ValueError(f"Check the seven-day assessment against {weekly}")
     return {
         "data/federal-windows.csv": table("cve_id,added,due,days", rows),
         "data/periods.csv": table("start,end,total,three_days,percent", periods),
@@ -126,3 +146,5 @@ if __name__ == "__main__":
         if (ROOT / path).read_bytes() != content.encode():
             raise SystemExit("Mismatch in " + path)
     print("Verified six studies and replayed the 358-version baseline. Three-day windows: 162/207 (78.3%), including 38/47 in the final 30 days.")
+    print("Seven-day filter: 11 of 38 matches outside the report, 8 with three-day windows.")
+    print("Five future deadlines moved earlier under unchanged version labels and entry counts.")

@@ -29,6 +29,8 @@ git diff --exit-code -- data/
 
 The [October comparison](data/october-comparison.csv) pairs every CVE in the 17:20 and 20:09 UTC releases on October 8, 2026. In [studies.py](studies.py), `october_comparison()` takes snapshots while replaying the frozen date history. It checks the two commit identifiers, verifies that the CVE sets match and subtracts the listing date from the due date separately in each file. The [published comparison](https://boxscoresecurity.com/research/2026-12-13/comparison.csv) uses the same columns. Both files contain 130 three-day windows. The sets differ by one CVE in each direction.
 
+For the [five earlier deadlines](data/earlier-deadlines.csv), `earlier_deadlines()` joins each date revision to its new file and the preceding readable file. Keep rows where the UTC release day of the new file falls strictly before the new due date, and that due date falls strictly before the old one. Check version labels and record counts **after** selecting the rows. Compare listing dates separately to see whether the window shortened. The [published supplement](https://boxscoresecurity.com/research/2026-12-13/earlier-deadlines.csv) contains both commits for each comparison.
+
 The [change tracker](https://boxscoresecurity.com/security/changes/) uses the living catalog history below. Each linked comparison identifies a CVE and its source files. For CVSS it uses the separate RESCORED entries in Boxscore’s frozen daily exports. Publication intervals use [pinned CVE Program timestamps](https://boxscoresecurity.com/security/changes/sources/publications.csv), which can differ from edition dates. They count calendar days from publication to the listing date in the first appearance file, even if a later file revises the date.
 
 ## Federal windows
@@ -38,6 +40,8 @@ Select all rows with dateAdded from June 15 through December 11, inclusive, in t
 ## Edition matches
 
 Select entries listed from November 12 through December 11 inclusive. Read the results array from each archived edition in ascending order. For example, the [June 19 file](https://boxscoresecurity.com/security/2026-06-19/data.json) includes the Linux record at rank 194. Keep the earliest match and subtract its edition date from dateAdded. A negative interval means the catalog date came first. Unmatched rows retain empty fields. The [published study data](https://boxscoresecurity.com/research/2026-12-11/data.json) includes all 47 records. Some editions were assembled later. These comparisons cannot test how well a score predicted future exploitation.
+
+For the seven-day test, `weekly_check()` in [reproduce.py](reproduce.py) uses every match in the edition extract. For each CVE, ignore appearances after its listing day and set aside IDs with no remaining appearance. Check whether any of the last seven edition dates, including the listing day, contained the ID. For this sample each matching CVE appeared only once, so filtering [the results](data/edition-matches.csv) for `lag_days` of 7 or more gives the same 11 older matches. Eight have `window_days` of 3.
 
 ## Attribution and corrections
 
