@@ -22,7 +22,8 @@ def table(header, rows):
     return out.getvalue()
 
 
-def replay():
+def replay(*, snapshots=None):
+    """Fill requested commit keys with copies while checking the frozen history."""
     versions = read("data/versions.csv")
     changes = defaultdict(list)
     for event in read("data/changes.csv"):
@@ -39,6 +40,8 @@ def replay():
                 state[key] = event["added"], event["due"]
         if len(state) != int(version["records"]):
             raise ValueError("Incomplete version " + version["commit"])
+        if snapshots is not None and version["commit"] in snapshots:
+            snapshots[version["commit"]] = state.copy()
     baseline = {r["cveID"]: (r["dateAdded"], r["dueDate"])
                 for r in read("sources/kev-2026-12-11.csv")}
     if changes or state != baseline or len(versions) != 358 or len(state) != 1826:

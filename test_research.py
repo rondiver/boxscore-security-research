@@ -54,6 +54,13 @@ class ResearchTests(unittest.TestCase):
         change = [r for r in dates if r["commit"].startswith("be330da")]
         self.assertEqual([(r["old_due"], r["due"]) for r in change],
                          [("2026-09-09","2026-08-29"), ("2026-10-02","2026-10-13")])
+        paired = read("data/october-comparison.csv")
+        self.assertEqual(len({r["cve_id"] for r in paired}), 1739)
+        first = {r["cve_id"] for r in paired if r["old_window_days"] == "3"}
+        second = {r["cve_id"] for r in paired if r["window_days"] == "3"}
+        self.assertEqual((len(first), len(second)), (130, 130))
+        self.assertEqual(first - second, {"CVE-2026-86950"})
+        self.assertEqual(second - first, {"CVE-2022-0995"})
         cohort = read("data/edition-matches.csv")
         self.assertEqual(sum(not r["edition"] for r in cohort), 6)
         self.assertEqual(sum(int(r["lag_days"] or 0) < 0 for r in cohort), 3)

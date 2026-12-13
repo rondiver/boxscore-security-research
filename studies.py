@@ -1,5 +1,5 @@
 """Dated studies use only records at or before the original source pins."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 from statistics import median
 
@@ -42,6 +42,36 @@ def validate():
     return versions, daily
 
 
+def october_comparison():
+    """Research 02 uses the actual pair of files, not the final December state."""
+    first = "62fee4f4c6c270f234debba8a62a5a32c57374e3"
+    second = "be330da604b41a3b29c84b3f0a0122d6d2167417"
+    versions = read("data/versions.csv")
+    labels = Counter(v["catalog_version"] for v in versions)
+    pair = [v["commit"] for v in versions if v["catalog_version"] == "2026.10.08"]
+    if pair != [first, second] or sum(n > 1 for n in labels.values()) != 65:
+        raise ValueError("Catalog versions changed")
+    files = {first: {}, second: {}}
+    replay(snapshots=files)
+    before, after = files[first], files[second]
+    if len(before) != 1739 or before.keys() != after.keys():
+        raise ValueError("October CVE identifiers changed")
+
+    def days(start, end):
+        return (date.fromisoformat(end) - date.fromisoformat(start)).days
+
+    rows = []
+    for key in sorted(before):
+        old_added, old_due = before[key]
+        added, due = after[key]
+        rows.append((key, old_added, added, old_due, due, days(old_added, old_due), days(added, due)))
+    changed = [(r[0], r[5], r[6]) for r in rows if r[1] != r[2] or r[3] != r[4]]
+    if (changed != [("CVE-2022-0995", 14, 3), ("CVE-2026-86950", 3, 14)]
+            or any(sum(r[i] == 3 for r in rows) != 130 for i in (5, 6))):
+        raise ValueError("Check the two October releases")
+    return table("cve_id,old_added,added,old_due,due,old_window_days,window_days", rows)
+
+
 def build_studies():
     versions, daily = validate()
     pinned = {}
@@ -70,6 +100,7 @@ def build_studies():
         raise ValueError("Study results changed. Review the source or publish a correction.")
     fields = list(revisions[0])
     return {
+        "data/october-comparison.csv": october_comparison(),
         "data/ransomware-revisions.csv": table("release,cve_id,previous,current,commit", flags),
         "data/date-revisions.csv": table(",".join(fields), [[r[f] for f in fields] for r in revisions]),
         "data/edition-periods.csv": table("first,last,results,median,largest,without_largest,with_epss,coverage_pct", periods),
