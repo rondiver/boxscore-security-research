@@ -28,7 +28,7 @@ These two revisions shortened the time from listing to deadline. In the other th
 | --- | --- | --- |
 | [CISA catalog](live/catalog.csv) | 2026-12-11 | 1,826 records · [source file](https://github.com/cisagov/kev-data/blob/1f882a9b12d36d6d3d0d29e6b0a02ddba7b501cb/known_exploited_vulnerabilities.json) |
 | [Catalog history](live/versions.csv) | 2026-12-12 | 358 versions · [replay changes](live/changes.csv) |
-| [Daily editions](live/editions.csv) | 2026-12-11 | 206 editions · 91,968 results |
+| [Daily editions](live/editions.csv) | 2026-12-12 | 207 editions · 92,169 results |
 
 **30 days ending 2026-12-11** · **38 of 47** entries had a three-day federal window. [Explore the daily publication](https://boxscoresecurity.com/security/).
 
