@@ -19,6 +19,9 @@ def extract(repo):
     skipped = []
     for line in log.decode().splitlines():
         commit, stamp = line.split()
+        # Git versions differ in rendering UTC as Z or +00:00.
+        if stamp.endswith("Z"):
+            stamp = stamp[:-1] + "+00:00"
         try:
             doc = json.loads(git("show", commit + ":" + FILE))
         except json.JSONDecodeError:

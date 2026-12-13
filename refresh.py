@@ -44,6 +44,9 @@ def catalog_files(repo):
     checked = False
     for line in log.decode().splitlines():
         commit, stamp = line.split()
+        # Git versions differ in rendering UTC as Z or +00:00.
+        if stamp.endswith("Z"):
+            stamp = stamp[:-1] + "+00:00"
         if commit in excluded:
             continue
         doc = json.loads(git("show", commit + ":" + FILE))
@@ -114,7 +117,10 @@ def save(files):
     for name, content in files.items():
         path = ROOT / "live" / name
         if path.exists() and name != "catalog.csv" and not content.encode().startswith(path.read_bytes()):
-            raise ValueError(f"Upstream rewrote {name}. Review before replacing history.")
+            old, new = path.read_text().splitlines(), content.splitlines()
+            line = next((i for i, pair in enumerate(zip(old, new)) if pair[0] != pair[1]), min(len(old), len(new)))
+            raise ValueError(f"History mismatch in {name} line {line+1}: "
+                             f"{old[line:line+1]!r} vs {new[line:line+1]!r}")
     for name, content in files.items():
         (ROOT / "live" / name).write_bytes(content.encode())
 
