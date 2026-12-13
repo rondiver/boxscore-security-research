@@ -36,3 +36,7 @@ Select entries listed from November 12 through December 11 inclusive. Read the r
 ## Attribution and corrections
 
 CISA distributes the KEV database under [CC0](https://github.com/cisagov/kev-data/blob/1f882a9b12d36d6d3d0d29e6b0a02ddba7b501cb/LICENSE). The [press page](https://boxscoresecurity.com/press/) explains reuse of Boxscore charts. Please cite the study date, filename and commit. Report discrepancies with the relevant ID and a dated source to [Ron Diver](mailto:rondiver@gmail.com).
+
+## Optional check against original editions
+
+If you have local copies of the 206 public daily exports, arrange them as `YYYY-MM-DD/data.json` beneath a common directory. Run `python3 verify_archive.py /path/to/editions` to check every edition size, rank and match against the extract. This reads local files only. The offline reproduction command needs no separate archive.
