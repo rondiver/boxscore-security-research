@@ -1,5 +1,7 @@
 # What happened to the last entry on the page?
 
+*Earlier analysis · See the revised study on [CVE publication dates](publication-dates.md).*
+
 A Linux kernel vulnerability ranked **194th out of 194** in the [June 19 edition](https://boxscoresecurity.com/security/2026-06-19/). CISA listed it 173 days after that edition date. Its federal due date was three days later.
 
 | June 19, 2026 | December 9, 2026 | December 12, 2026 |

@@ -1,5 +1,7 @@
 # Two deadlines changed. The total stayed the same.
 
+*Earlier analysis · See the revised study on [the two-rule importer replay](import-replay.md).*
+
 **Two copies of CISA’s catalog carried the same version number and the same 1,739 entries. Two deadlines changed.**
 
 On October 8, 2026, CISA published two updates labeled `2026.10.08`. Compare the [earlier file](https://github.com/cisagov/kev-data/blob/62fee4f4c6c270f234debba8a62a5a32c57374e3/known_exploited_vulnerabilities.json) with the [later revision](https://github.com/cisagov/kev-data/commit/be330da604b41a3b29c84b3f0a0122d6d2167417).
