@@ -2,7 +2,7 @@
 
 We track how public vulnerability records change. Follow an individual deadline back to the file where it changed, compare daily disclosure counts, or check the numbers behind a published chart.
 
-[Daily edition](https://boxscoresecurity.com/security/) · [Press and charts](https://boxscoresecurity.com/press/) · [Methods](METHODS.md) · [Reproduce the studies](#check-the-numbers)
+[Daily edition](https://boxscoresecurity.com/security/) · [What changed?](https://boxscoresecurity.com/security/changes/) · [Press and charts](https://boxscoresecurity.com/press/) · [Methods](METHODS.md) · [Reproduce the studies](#check-the-numbers)
 
 ## Two deadlines changed. The total stayed the same.
 
@@ -13,9 +13,9 @@ On October 8, 2026, CISA published two updates labeled `2026.10.08`. Compare the
 | CVE-2022-0995 | September 9 | August 29 | 14 days → 3 days |
 | CVE-2026-86950 | October 2 | October 13 | 3 days → 14 days |
 
-One window shrank by 11 days. The other grew by 11 days. A count of three-day windows would miss both changes.
+Each file had 130 three-day windows. One Linux record joined that group as an Apple record left it. The two edits offset each other exactly.
 
-[Read the study](studies/deadline-revisions.md) · [Inspect all 24 date revisions](data/date-revisions.csv)
+[Read Research 02](https://boxscoresecurity.com/research/2026-12-13/) · [Compare all 1,739 pairs](data/october-comparison.csv) · [Check the method](studies/deadline-revisions.md) · [Inspect all 24 date revisions](data/date-revisions.csv)
 
 <!-- live:start -->
 ## Latest records
@@ -56,7 +56,7 @@ python3 reproduce.py
 
 The script checks all six studies in memory, compares the results with the committed CSVs and chart, and exits with an error if they differ. To regenerate the files, use `python3 reproduce.py --write`.
 
-**What the clock measures.** We subtract the catalog addition date from the federal due date in calendar days. Both come from a December 12 capture and may reflect revisions. The archive includes reconstructed editions. Neither interval establishes when attacks began, when a patch became available, or how long an organization took to fix the issue.
+**What the clock measures.** We subtract the catalog addition date from the federal due date in calendar days. Research 02 uses the dates in each October file. The 180-day and 30-day studies use a December 12 capture that may reflect revisions. The archive includes reconstructed editions. Neither interval establishes when attacks began, when a patch became available, or how long an organization took to fix the issue.
 
 ## Cite and contribute
 

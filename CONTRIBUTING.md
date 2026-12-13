@@ -1,6 +1,6 @@
 # Contributing and reporting corrections
 
-Send a discrepancy to [Ron Diver](mailto:rondiver@gmail.com) or open a private repository issue. Include the study, file and row, the commit or edition date, the value you read, the expected value and a link to dated public evidence. Do not submit credentials, subscriber information or private incident details.
+Send a discrepancy to [Ron Diver](mailto:rondiver@gmail.com) or [open an issue](https://github.com/rondiver/boxscore-security-research/issues/new). Issues are public. Include the study, file and row, the commit or edition date, the value you read, the expected value and a link to dated public evidence. Do not submit credentials, subscriber information or private incident details.
 
 For changes, use a branch and keep each pull request focused. Explain the denominator, missing rows and historical cutoff for any new calculation. Include tests and a reproducible source with compatible use terms. Only submit work you can share.
 

@@ -25,6 +25,12 @@ python3 reproduce.py
 git diff --exit-code -- data/
 ```
 
+## Checking Research 02
+
+The [October comparison](data/october-comparison.csv) pairs every CVE in the 17:20 and 20:09 UTC releases on October 8, 2026. In [studies.py](studies.py), `october_comparison()` takes snapshots while replaying the frozen date history. It checks the two commit identifiers, verifies that the CVE sets match and subtracts the listing date from the due date separately in each file. The [published comparison](https://boxscoresecurity.com/research/2026-12-13/comparison.csv) uses the same columns. Both files contain 130 three-day windows. The sets differ by one CVE in each direction.
+
+The [change tracker](https://boxscoresecurity.com/security/changes/) uses the living catalog history below. Each linked comparison identifies a CVE and its source files. For CVSS it uses the separate RESCORED entries in Boxscore’s frozen daily exports. Publication intervals use [pinned CVE Program timestamps](https://boxscoresecurity.com/security/changes/sources/publications.csv), which can differ from edition dates. They count calendar days from publication to the listing date in the first appearance file, even if a later file revises the date.
+
 ## Federal windows
 
 Select all rows with dateAdded from June 15 through December 11, inclusive, in the pinned December snapshot. Subtract dateAdded from dueDate. Split into six successive 30-day periods by listing date. Divide the count with an interval of exactly three days by all entries in that period. For the aggregate, divide total counts directly. Do not average the percentages. We use the deadlines in the final snapshot, including corrections. A three-day interval does not specify an exact number of hours.
