@@ -40,3 +40,23 @@ CISA distributes the KEV database under [CC0](https://github.com/cisagov/kev-dat
 ## Optional check against original editions
 
 If you have local copies of the 206 public daily exports, arrange them as `YYYY-MM-DD/data.json` beneath a common directory. Run `python3 verify_archive.py /path/to/editions` to check every edition size, rank and match against the extract. This reads local files only. The offline reproduction command needs no separate archive.
+
+## Living data and daily checks
+
+The [refresh workflow](.github/workflows/refresh.yml) requests a run at 08:41 UTC daily. GitHub may start it later. It reads the first-parent history of CISA’s develop branch, skips the documented invalid commit, checks for duplicate identifiers, and verifies the original December baseline. A malformed new file or a rewrite of recorded history stops publication for review.
+
+- [Versions](live/versions.csv) follows commit order. [Changes](live/changes.csv) provides old and new listing date, federal deadline and knownRansomwareCampaignUse. Empty prior fields indicate an appearance, empty later fields an absence. The baseline contains only later fields. Each additional row replaces all three tracked values for its ID.
+- [Catalog](live/catalog.csv) is the current state obtained by replay. A change to another upstream field alone produces no row in our change ledger.
+- [Editions](live/editions.csv) has one row per frozen daily export. The columns both, cvss_only, epss_only and neither partition all results by non-null score availability. Critical counts use the printed CVSS severity. The SHA-256 identifies the original JSON bytes. Results are edition rows, not necessarily distinct identifiers across days.
+- Daily runs read the [latest edition pointer](https://boxscoresecurity.com/security/latest/data.json) and fetch missing editions in order. A rollback or missing day fails the run. Previously recorded days stay unchanged. To recheck all prior bytes, use the local archive option below.
+
+Use a full clone of the upstream develop branch at the desired revision. On your own branch, run the following to refresh. Omit the archive option to download only missing days.
+
+```sh
+python3 refresh.py ../kev-data --archive /path/to/editions
+python3 reproduce.py
+python3 update_readme.py
+python3 -m unittest
+```
+
+The README summary uses the date of the last catalog release and the previous 29 calendar days. Its rolling denominator may differ from the site’s edition-based window. The six studies use the original pinned sample. The scheduled job can change only the four living CSVs and the marked README block. If upstream is unchanged there is no new commit.

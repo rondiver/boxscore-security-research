@@ -116,9 +116,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    for path, content in build().items():
+    from studies import build_studies
+    for path, content in {**build(), **build_studies()}.items():
         if args.write:
             (ROOT / path).write_bytes(content.encode())
         if (ROOT / path).read_bytes() != content.encode():
             raise SystemExit("Mismatch in " + path)
-    print("Verified 358 versions. Three-day windows: 162/207 (78.3%), including 38/47 in the final 30 days.")
+    print("Verified six studies and replayed the 358-version baseline. Three-day windows: 162/207 (78.3%), including 38/47 in the final 30 days.")

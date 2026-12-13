@@ -1,0 +1,101 @@
+"""Dated studies use only records at or before the original source pins."""
+from collections import defaultdict
+from datetime import date, timedelta
+from statistics import median
+
+from history import END as PIN
+from reproduce import END, read, replay, table
+
+
+def validate():
+    versions = read("live/versions.csv")
+    events = defaultdict(list)
+    for row in read("live/changes.csv"):
+        events[row["commit"]].append(row)
+    seen, state, pinned = set(), {}, None
+    for v in versions:
+        commit = v["commit"]
+        if commit in seen:
+            raise ValueError("Duplicate version")
+        seen.add(commit)
+        for r in events.pop(commit, []):
+            key = r["cve_id"]
+            if state.get(key, ("", "", "")) != (r["old_added"], r["old_due"], r["old_ransomware"]):
+                raise ValueError("Prior values disagree for " + key)
+            if r["added"]:
+                state[key] = r["added"], r["due"], r["ransomware"]
+            else:
+                del state[key]
+        if len(state) != int(v["records"]):
+            raise ValueError("Version count mismatch")
+        if commit == PIN:
+            pinned = {k: a[:2] for k, a in state.items()}
+    final = {r["cve_id"]: (r["added"], r["due"], r["ransomware"]) for r in read("live/catalog.csv")}
+    if events or pinned != replay() or final != state:
+        raise ValueError("Ledger does not reproduce catalog")
+    daily = read("live/editions.csv")
+    for i, r in enumerate(daily):
+        if r["edition"] != str(date(2026, 5, 20) + timedelta(days=i)):
+            raise ValueError("Missing or duplicate edition")
+        if int(r["results"]) != sum(int(r[k]) for k in ("both","cvss_only","epss_only","neither")):
+            raise ValueError("Inconsistent score coverage")
+    return versions, daily
+
+
+def build_studies():
+    versions, daily = validate()
+    pinned = {}
+    for v in versions:
+        pinned[v["commit"]] = v["dateReleased"]
+        if v["commit"] == PIN:
+            break
+    flags = [(pinned[r["commit"]], r["cve_id"], r["old_ransomware"], r["ransomware"], r["commit"])
+             for r in read("live/changes.csv") if r["commit"] in pinned and r["old_ransomware"]
+             and r["ransomware"] and r["old_ransomware"] != r["ransomware"]]
+    periods = []
+    for first in ("2026-06-01", "2026-11-01", "2026-09-22", "2026-10-22"):
+        last = str(date.fromisoformat(first) + timedelta(days=29))
+        subset = [r for r in daily if first <= r["edition"] <= last]
+        counts = [int(r["results"]) for r in subset]
+        scored = sum(int(r["both"]) + int(r["epss_only"]) for r in subset)
+        periods.append([first, last, sum(counts), median(counts), max(counts), sum(counts)-max(counts),
+                        scored, round(100*scored/sum(counts), 1)])
+    revisions = [r for r in read("data/changes.csv") if r["event"] == "revised"]
+    if (len(flags) != 117 or len({r[1] for r in flags}) != 117
+            or any(r[2:4] != ("Unknown", "Known") for r in flags)
+            or len(revisions) != 24 or len({v["catalog_version"] for v in read("data/versions.csv")}) != 282
+            or [p[2:] for p in periods] != [
+                [7942, 228.5, 719, 7223, 7942, 100.0], [17253, 462, 2064, 15189, 16859, 97.7],
+                [16696, 456.5, 2291, 14405, 4067, 24.4], [16613, 486.5, 2064, 14549, 16588, 99.8]]):
+        raise ValueError("Study results changed. Review the source or publish a correction.")
+    fields = list(revisions[0])
+    return {
+        "data/ransomware-revisions.csv": table("release,cve_id,previous,current,commit", flags),
+        "data/date-revisions.csv": table(",".join(fields), [[r[f] for f in fields] for r in revisions]),
+        "data/edition-periods.csv": table("first,last,results,median,largest,without_largest,with_epss,coverage_pct", periods),
+    }
+
+
+def current_summary():
+    versions, daily = validate()
+    latest = versions[-1]
+    end = date.fromisoformat(latest["dateReleased"][:10])
+    if end < END:
+        raise ValueError("Catalog release moved backwards")
+    recent = [r for r in read("live/catalog.csv")
+              if end - timedelta(days=29) <= date.fromisoformat(r["added"]) <= end]
+    short = sum((date.fromisoformat(r["due"]) - date.fromisoformat(r["added"])).days == 3 for r in recent)
+    total = sum(int(r["results"]) for r in daily)
+    note = (f"**{short} of {len(recent)}** entries had a three-day federal window."
+            if recent else "The catalog lists no additions in this period.")
+    return f"""## Latest records
+
+| Source | Through | Coverage |
+| --- | --- | --- |
+| [CISA catalog](live/catalog.csv) | {end} | {int(latest['records']):,} records · [source file](https://github.com/cisagov/kev-data/blob/{latest['commit']}/known_exploited_vulnerabilities.json) |
+| [Catalog history](live/versions.csv) | {latest['committed_at'][:10]} | {len(versions):,} versions · [replay changes](live/changes.csv) |
+| [Daily editions](live/editions.csv) | {daily[-1]['edition']} | {len(daily):,} editions · {total:,} results |
+
+**30 days ending {end}** · {note} [Explore the daily publication](https://boxscoresecurity.com/security/).
+
+The tables refresh daily when sources change. The studies below keep their original samples."""

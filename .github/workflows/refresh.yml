@@ -1,0 +1,46 @@
+name: Refresh research
+on:
+  schedule:
+    - cron: '41 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify the current record
+        run: |
+          python3 -m unittest
+          python3 reproduce.py
+          python3 update_readme.py --check
+      - name: Retrieve catalog history and new editions
+        run: |
+          git clone --quiet --single-branch --branch develop --no-checkout https://github.com/cisagov/kev-data.git "$RUNNER_TEMP/catalog"
+          python3 refresh.py "$RUNNER_TEMP/catalog"
+      - name: Verify the refreshed record
+        run: |
+          python3 reproduce.py
+          python3 update_readme.py
+          python3 update_readme.py --check
+          python3 -m unittest
+      - name: Commit only validated living tables and the README
+        run: |
+          git add -- live/catalog.csv live/editions.csv live/versions.csv live/changes.csv README.md
+          if git diff --cached --quiet; then
+            echo "Sources unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public records and README for $(date -u +%F)"
+          git push origin HEAD:main

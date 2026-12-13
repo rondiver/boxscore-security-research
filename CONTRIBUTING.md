@@ -1,0 +1,15 @@
+# Contributing and reporting corrections
+
+Send a discrepancy to [Ron Diver](mailto:rondiver@gmail.com) or open a private repository issue. Include the study, file and row, the commit or edition date, the value you read, the expected value and a link to dated public evidence. Do not submit credentials, subscriber information or private incident details.
+
+For changes, use a branch and keep each pull request focused. Explain the denominator, missing rows and historical cutoff for any new calculation. Include tests and a reproducible source with compatible use terms. Only submit work you can share.
+
+Run these commands before review.
+
+```sh
+python3 -m unittest
+python3 reproduce.py
+python3 update_readme.py --check
+```
+
+A maintainer checks the original file and reruns the calculation. For a confirmed error, record the old finding, corrected result, reason, evidence and date in [the correction log](CORRECTIONS.md). Preserve the previous commit and link the correction from affected studies. A later source revision goes into the living history. Do not silently replace an earlier study with a newer snapshot.

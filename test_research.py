@@ -1,0 +1,60 @@
+import json
+import unittest
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import refresh
+import update_readme
+from reproduce import build, read, ROOT
+from studies import build_studies, current_summary
+
+
+class ResearchTests(unittest.TestCase):
+    def test_offline_results(self):
+        for path, expected in {**build(), **build_studies()}.items():
+            self.assertEqual((ROOT / path).read_bytes(), expected.encode(), path)
+
+    def test_missing_is_distinct_from_zero(self):
+        doc = {"day": "2026-12-11", "published_count": 1, "results": [
+            {"cve_id": "CVE-2026-52910", "cvss_base": None, "cvss_severity": None, "epss_score": 0}]}
+        day = date.fromisoformat(doc["day"])
+        self.assertEqual(refresh.edition_row(day, json.dumps(doc).encode())[3:7], (0, 0, 1, 0))
+        doc["published_count"] = 2
+        with self.assertRaises(ValueError):
+            refresh.edition_row(day, json.dumps(doc).encode())
+
+    def test_reject_duplicate_ids(self):
+        row = {"cveID":"CVE-2026-52910", "dateAdded":"2026-12-09", "dueDate":"2026-12-12",
+               "knownRansomwareCampaignUse":"Unknown"}
+        with self.assertRaises(ValueError):
+            refresh.parse_catalog({"count":2, "vulnerabilities":[row, row]})
+
+    def test_append_only(self):
+        with TemporaryDirectory() as tmp, patch.object(refresh, "ROOT", Path(tmp)):
+            (Path(tmp) / "live").mkdir()
+            refresh.save({"versions.csv":"one\n"})
+            refresh.save({"versions.csv":"one\ntwo\n"})
+            with self.assertRaises(ValueError):
+                refresh.save({"versions.csv":"two\n"})
+            self.assertEqual((Path(tmp) / "live/versions.csv").read_text(), "one\ntwo\n")
+
+    def test_readme_boundaries(self):
+        text = "before" + update_readme.START + update_readme.END + "after"
+        rendered = update_readme.render(text)
+        self.assertEqual(rendered, update_readme.render(rendered))
+        self.assertTrue(rendered.startswith("before") and rendered.endswith("after"))
+        self.assertIn(current_summary(), rendered)
+        with self.assertRaises(ValueError):
+            update_readme.render(text + text)
+
+    def test_article_examples(self):
+        dates = read("data/date-revisions.csv")
+        change = [r for r in dates if r["commit"].startswith("be330da")]
+        self.assertEqual([(r["old_due"], r["due"]) for r in change],
+                         [("2026-09-09","2026-08-29"), ("2026-10-02","2026-10-13")])
+        cohort = read("data/edition-matches.csv")
+        self.assertEqual(sum(not r["edition"] for r in cohort), 6)
+        self.assertEqual(sum(int(r["lag_days"] or 0) < 0 for r in cohort), 3)
+        self.assertEqual(max(int(r["lag_days"] or 0) for r in cohort), 173)
