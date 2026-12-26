@@ -33,11 +33,11 @@ GeoServer issued both advisories on November 23, 2026. CISA listed the vulnerabi
 
 | Source | Through | Coverage |
 | --- | --- | --- |
-| [CISA catalog](live/catalog.csv) | 2026-12-22 | 1,863 records · [source file](https://github.com/cisagov/kev-data/blob/cbb262cd85b256a90e9f7a5069b80e313d6bdeb5/known_exploited_vulnerabilities.json) |
-| [Catalog history](live/versions.csv) | 2026-12-22 | 366 versions · [replay changes](live/changes.csv) |
-| [Daily editions](live/editions.csv) | 2026-12-22 | 217 editions · 99,260 results |
+| [CISA catalog](live/catalog.csv) | 2026-12-23 | 1,867 records · [source file](https://github.com/cisagov/kev-data/blob/2907ab2297f5f3350e92cc0e1359bcc703371a57/known_exploited_vulnerabilities.json) |
+| [Catalog history](live/versions.csv) | 2026-12-23 | 367 versions · [replay changes](live/changes.csv) |
+| [Daily editions](live/editions.csv) | 2026-12-25 | 220 editions · 100,492 results |
 
-**30 days ending 2026-12-22** · **60 of 73** entries had a three-day federal window. [Explore the daily publication](https://boxscoresecurity.com/security/).
+**30 days ending 2026-12-23** · **62 of 75** entries had a three-day federal window. [Explore the daily publication](https://boxscoresecurity.com/security/).
 
 The tables refresh daily when sources change. The studies below keep their original samples.
 <!-- live:end -->
